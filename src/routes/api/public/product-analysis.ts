@@ -8,8 +8,8 @@ export const Route = createFileRoute("/api/public/product-analysis")({
     const headers = { "Cache-Control": "no-store" };
     const authorization = request.headers.get("authorization");
     if (!authorization?.startsWith("Bearer ")) return Response.json({ error: "Non autorisé" }, { status: 401, headers });
-    const url = process.env["SUPABASE_URL"] || import.meta.env.VITE_SUPABASE_URL;
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    const url = process.env["SUPABASE_URL"] || import.meta.env["VITE_SUPABASE_URL"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
     const client = createClient(url, key, { auth: { persistSession: false }, global: { headers: { Authorization: authorization } } });
     const { data: auth, error } = await client.auth.getUser(authorization.slice(7));
     if (error || !auth.user) return Response.json({ error: "Non autorisé" }, { status: 401, headers });

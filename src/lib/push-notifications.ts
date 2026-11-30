@@ -20,8 +20,9 @@ export async function requestPushPermission(): Promise<PushPermissionState> {
   if (!isPushSupported()) return "unsupported";
   try {
     const perm = await Notification.requestPermission();
+    window.dispatchEvent(new Event("prime_push_permission_changed"));
     if (perm === "granted") {
-      localStorage.setItem(STORAGE_KEY_PUSH_ENABLED, "true");
+      try { localStorage.setItem(STORAGE_KEY_PUSH_ENABLED, "true"); } catch { /* optional */ }
       // Optional sound / small vibration for feedback
       if ("vibrate" in navigator) {
         navigator.vibrate([100, 50, 100]);
@@ -31,7 +32,7 @@ export async function requestPushPermission(): Promise<PushPermissionState> {
         icon: "/favicon.ico",
       });
     } else {
-      localStorage.setItem(STORAGE_KEY_PUSH_ENABLED, "false");
+      try { localStorage.setItem(STORAGE_KEY_PUSH_ENABLED, "false"); } catch { /* optional */ }
     }
     return perm;
   } catch {
@@ -44,6 +45,7 @@ export function sendLocalPush(
   options?: {
     body?: string;
     icon?: string;
+    image?: string;
     badge?: string;
     tag?: string;
     data?: any;
@@ -71,6 +73,7 @@ export function sendLocalPush(
     };
     if (options?.body) notifOptions.body = options.body;
     if (options?.data) notifOptions.data = options.data;
+    if (options?.image) Object.assign(notifOptions, { image: options.image });
 
     const n = new Notification(title, notifOptions);
 

@@ -21,7 +21,7 @@ export function RandomProductNotifier() {
       const body = picks.length > 1
         ? `${picks.map((p) => p.title).join(" • ")} — disponibles maintenant.`
         : `${first.title} (${first.category}) est disponible.`;
-      if (sendLocalPush("🛍️ À découvrir sur Prime Store", { body, icon: first.media_urls?.[0] || "/favicon.ico", url: picks.length > 1 ? "/boutique" : `/boutique/${first.id}`, tag: "random-product" })) {
+      if (sendLocalPush("🛍️ À découvrir sur Prime Store", { body, icon: "/icon-192.png", ...(first.media_urls?.[0] ? { image: first.media_urls[0] } : {}), url: picks.length > 1 ? "/boutique" : `/boutique/${first.id}`, tag: "random-product" })) {
         try { localStorage.setItem(KEY, String(Date.now())); } catch { /* ignore */ }
       }
     }, 20000);
