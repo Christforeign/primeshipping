@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MapPin, Navigation, Clock, Phone, MessageCircle, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/lib/settings";
+import { whatsAppUrl } from "@/components/WhatsAppSupportButton";
 
 export function LocationMap() {
   const s = useSettings() as any;
@@ -25,7 +26,7 @@ export function LocationMap() {
     : `https://maps.google.com/maps?q=${encodeURIComponent(dest)}&z=16&output=embed`;
   const dirUrl = `https://www.google.com/maps/dir/?api=1${me ? `&origin=${me.lat},${me.lng}` : ""}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dest)}`;
-  const whatsapp = s?.whatsapp ? `https://wa.me/${String(s.whatsapp).replace(/\D/g, "")}` : null;
+  const whatsapp = s?.whatsapp ? whatsAppUrl({ phone: String(s.whatsapp) }) : null;
 
   return (
     <section className="mx-auto max-w-7xl px-4">

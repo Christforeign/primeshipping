@@ -13,7 +13,7 @@ export function whatsAppUrl(contact: { phone: string; prefilled_message?: string
   const num = cleanWhatsAppNumber(contact.phone);
   const text =
     contact.prefilled_message ||
-    "Bonjour Prime Express Shipping, je souhaite une assistance concernant mes services.";
+    "Bonjou Prime Express Shipping, mwen bezwen yon ti asistans sou yon sèvis / koli.";
   return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
 }
 

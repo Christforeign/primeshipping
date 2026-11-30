@@ -50,7 +50,7 @@ function Support() {
         )}
         {wa && (
           <a
-            href={`https://wa.me/${encodeURIComponent(wa)}`}
+            href={whatsAppUrl({ phone: wa })}
             target="_blank"
             rel="noreferrer"
             className="rounded-lg border bg-card p-6 hover:border-primary"
