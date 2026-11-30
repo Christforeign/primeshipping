@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { profileQuery } from "@/lib/session";
 import { clientStore } from "@/lib/store";
-import { uploadImage } from "@/lib/upload";
+import { avatarDisplayUrl, avatarPath, uploadAvatar } from "@/lib/upload";
 
 export const Route = createFileRoute("/_authenticated/compte/profil")({
   component: Profile,
@@ -40,6 +40,12 @@ function Profile() {
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const profile = useQuery(profileQuery(user.id)).data;
+  const avatarUrl = useQuery({
+    queryKey: ["avatar-url", profile?.avatar_url ?? null],
+    queryFn: () => avatarDisplayUrl(profile?.avatar_url),
+    enabled: Boolean(profile?.avatar_url),
+    staleTime: 30 * 60 * 1000,
+  }).data;
   const [f, setF] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   useEffect(() => {
@@ -79,8 +85,8 @@ function Profile() {
       />
       <div className="mb-4 flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-6">
         <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border bg-muted">
-          {profile?.avatar_url ? (
-            <img src={profile.avatar_url} alt="Photo de profil" className="h-full w-full object-cover" />
+          {avatarUrl ? (
+            <img src={avatarUrl} alt="Photo de profil" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-2xl font-bold text-muted-foreground">
               {(profile?.full_name || user.email || "?").charAt(0).toUpperCase()}
@@ -101,9 +107,11 @@ function Profile() {
               if (!file) return;
               setUploading(true);
               try {
-                const url = await uploadImage(`avatars/${user.id}`, file);
-                const { error } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", user.id);
+                const path = await uploadAvatar(user.id, file);
+                const { error } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", user.id);
                 if (error) throw new Error("Photo envoyée mais non enregistrée. Réessayez.");
+                const old = avatarPath(profile?.avatar_url);
+                if (old && old !== path) await supabase.storage.from("media").remove([old]);
                 qc.invalidateQueries({ queryKey: ["profile", user.id] });
                 toast.success("Photo de profil mise à jour");
               } catch (err) {
